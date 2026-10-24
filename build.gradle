@@ -1,0 +1,39 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.17.21' }
+version = '0.9.9'
+group = 'dev.spatialdesk'
+base { archivesName = 'spatialdesk-26.3' }
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.19.5'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.161.0+26.3'
+    implementation 'net.java.dev.jna:jna:5.17.0'
+    implementation 'net.java.dev.jna:jna-platform:5.17.0'
+    include 'net.java.dev.jna:jna:5.17.0'
+    include 'net.java.dev.jna:jna-platform:5.17.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
+    testRuntimeOnly 'org.lwjgl:lwjgl-shaderc:3.4.3:natives-windows'
+    testRuntimeOnly 'org.lwjgl:lwjgl:3.4.3:natives-windows'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) }; withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+test { useJUnitPlatform() }
+tasks.register('compileDisplayBroker', Exec) {
+    inputs.file('helper/DisplayBroker.cs')
+    outputs.file('src/main/resources/drivers/SpatialDeskDisplayBroker.exe')
+    commandLine "${System.getenv('SystemRoot') ?: 'C:/Windows'}/Microsoft.NET/Framework64/v4.0.30319/csc.exe",
+        '/nologo', '/target:winexe', '/reference:System.Web.Extensions.dll',
+        "/out:${file('src/main/resources/drivers/SpatialDeskDisplayBroker.exe').absolutePath}",
+        file('helper/DisplayBroker.cs').absolutePath
+}
+processResources.dependsOn('compileDisplayBroker')
+sourcesJar.dependsOn('compileDisplayBroker')
+
+
+
+// Ship the project license and attribution with binary distributions.
+processResources {
+    from('LICENSE') { into 'META-INF/licenses'; rename { 'SpatialDesk-MIT.txt' } }
+    from('THIRD_PARTY.md') { into 'META-INF' }
+}

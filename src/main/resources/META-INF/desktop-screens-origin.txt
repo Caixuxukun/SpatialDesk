@@ -1,0 +1,8 @@
+Upstream: https://github.com/MagiMigi/desktop-screens
+Revision: eda14043c140d18994b970c4e5420d496d4e6155
+License: MIT; see licenses/desktop-screens-LICENSE
+Capture code is reused without algorithm changes; packages are relocated.
+AppWindow: added explicit HWND factory.
+InputSession: restricted unrelated-window moves and foreground handling for the single-window prototype.
+
+Win32: foreground helper exposed for explicit launcher return.
