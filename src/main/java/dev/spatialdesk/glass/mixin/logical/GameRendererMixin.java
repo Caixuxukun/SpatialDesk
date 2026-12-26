@@ -2,12 +2,13 @@ package dev.spatialdesk.glass.mixin.logical;
 
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.Optional;
@@ -67,14 +68,12 @@ public abstract class GameRendererMixin {
             LiquidGlassPrecomputeRuntime.get().run();
             RenderTarget mainFb = this.minecraft.gameRenderer.mainRenderTarget();
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "reglass liquid glass pass",
+                    () -> "reglass liquid glass pass", RenderPassLayouts.COLOR_ONLY,
                     mainFb.getColorTextureView(),
-                    Optional.empty(),
-                    mainFb.hasDepth() ? mainFb.getDepthTextureView() : null,
-                    OptionalDouble.empty()
+                    Optional.empty()
             )) {
                 RenderPipeline pipeline = LiquidGlassPipelines.getGuiPipeline();
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
 
                 pass.setUniform("SamplerInfo", uniforms.getSamplerInfoBuffer());
                 pass.setUniform("CustomUniforms", uniforms.getCustomUniformsBuffer());

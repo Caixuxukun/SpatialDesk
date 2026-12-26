@@ -2,14 +2,15 @@ package dev.spatialdesk;
 
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.spatialdesk.glass.client.LiquidGlassPrecomputeRuntime;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -71,7 +72,6 @@ final class WorldGlassRenderer {
             .withCull(false)
             .withDepthStencilState(new DepthStencilState(forward?CompareOp.LESS_THAN_OR_EQUAL:CompareOp.GREATER_THAN_OR_EQUAL,true))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build();
-        RenderSystem.getCompiledPipeline(pipeline);
     }
     static void render(net.minecraft.client.renderer.state.level.CameraRenderState camera,SpatialDesk desk) {
         var mc=Minecraft.getInstance();
@@ -118,11 +118,11 @@ final class WorldGlassRenderer {
                 }
             }
             try(var pass=RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                ()->"SpatialDesk world glass",main.getColorTextureView(),Optional.empty(),worldDepthView,OptionalDouble.empty())) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                ()->"SpatialDesk world glass", RenderPassLayouts.COLOR_DEPTH,main.getColorTextureView(),Optional.empty(),worldDepthView,OptionalDouble.empty())) {
+                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
                 pass.setUniform("WorldInfo",slot.uniforms);
                 pass.setUniform("SceneBlur",blur.getBlurredViewForRadius(BLUR_RADIUS),sampler);
-                pass.setUniform("WindowImage",mc.getTextureManager().getTexture(panel.textureId).getTextureView(),sampler);
+                pass.setUniform("WindowImage",panel.textureView(),sampler);
                 pass.setVertexBuffer(0,slot.vertices.slice());pass.setIndexBuffer(indices,index.type());
                 pass.drawIndexed(6,1,0,0,0);
             }

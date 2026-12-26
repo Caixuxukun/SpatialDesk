@@ -1,12 +1,12 @@
-# SpatialDesk 0.9.9 — 每窗口独立显示器
+# SpatialDesk 0.10.0 — 每窗口独立显示器
 
-Windows x64 · Minecraft 26.3 · Java 25 · Fabric Loader 0.19.5+ · Fabric API。
+Windows x64 · Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1+ · Fabric API 0.170.1+26.4.1。
 
-> 0.9.9 窗口阴影已获用户游戏内实测确认（2026-10-24）。自动化测试共 36 项通过；不保证所有光影包兼容。下方各版本条目保留当时的验证状态。
+> 本版仅用于 Minecraft 26.4.1。已迁移 GUI、动态纹理、VDD 背景回读和阴影通道。26.3 上的实测记录仅适用于旧版，26.4.1 尚未完成游戏内视觉验证。
 
 ## 安装与驱动
 
-将 spatialdesk-26.3-0.9.9.jar 放进 mods，移走旧版 SpatialDesk。ReGlass 精简玻璃效果、desktop-screens 捕获核心、JNA、显示器控制助手和驱动安装包都在同一个 JAR 中。
+将 spatialdesk-26.4.1-0.10.0.jar 放进 mods，移走旧版 SpatialDesk。ReGlass 精简玻璃效果、desktop-screens 捕获核心、显示器控制助手和驱动安装包都在同一个 JAR 中。
 
 本版使用 virtual-display-rs v0.3.1，检测其驱动而非寻找已启用的 VDD 屏幕。MTT、Zako 和其他已有显示器不被接管或卸载。驱动安装一次后，即使当前没有虚拟屏，mod 也能创建新屏。
 
@@ -32,7 +32,7 @@ Windows x64 · Minecraft 26.3 · Java 25 · Fabric Loader 0.19.5+ · Fabric API�
 
 物品栏上方不再显示 SpatialDesk 操作提示、捕获状态和接管文字。接管应用时隐藏普通准心、攻击指示器及 F3 三维准心，返回游戏后恢复。
 
-在手持物品绘制清空主深度缓冲之前保留世界深度，窗口据此接受地形遮挡。空间窗口在世界合成及 Iris final 之后、原版手持物品和屏幕效果之前绘制，随后由 Iris 完成最终色彩转换；玻璃模糊读取完成光影处理的画面。根据相机实际投影切换正向或反向深度测试，支持运行中开关光影。无需将 Iris 打包进 mod。适配依据为 Minecraft 26.3、Iris 1.11.7；本次尚未完成真实光影包的游戏内视觉回归。
+在手持物品绘制清空主深度缓冲之前保留世界深度，窗口据此接受地形遮挡。空间窗口在世界合成及 Iris final 之后、原版手持物品和屏幕效果之前绘制，随后由 Iris 完成最终色彩转换；玻璃模糊读取完成光影处理的画面。根据相机实际投影切换正向或反向深度测试，支持运行中开关光影。无需将 Iris 打包进 mod。适配依据为 Minecraft 26.4.1、Iris 1.12.5；本次尚未完成真实光影包的游戏内视觉回归。
 
 0.9.5 自动读取 Iris 当前管线的 `fsrRenderScale`、`fsrScreenSize` 和 `taaJitter`，校验尺寸后在 GPU 上将内部渲染区域的深度映射到完整窗口尺寸。使用实时值而非光影文件名，支持运行中更换光影、修改缩放档位以及重建管线。没有对应参数时保持标准深度路径；不修改光影设置、不关闭 FSR。
 
@@ -48,7 +48,7 @@ Windows x64 · Minecraft 26.3 · Java 25 · Fabric Loader 0.19.5+ · Fabric API�
 
 ## 构建
 
-使用 Java 25 和 Gradle 9.5.1。Windows 构建额外调用系统 .NET Framework 4 的 C# 编译器生成控制助手；源码位于 helper/DisplayBroker.cs。驱动原始安装包、完整标签源码与对应许可证一并内置，详见 THIRD_PARTY.md。
+使用 Java 25 和 Gradle 9.9.4。Windows 构建额外调用系统 .NET Framework 4 的 C# 编译器生成控制助手；源码位于 helper/DisplayBroker.cs。驱动原始安装包、完整标签源码与对应许可证一并内置，详见 THIRD_PARTY.md。
 
 ## 0.9.6：实验性窗口阴影
 

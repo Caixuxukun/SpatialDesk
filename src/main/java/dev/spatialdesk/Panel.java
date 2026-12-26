@@ -1,9 +1,7 @@
 package dev.spatialdesk;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.world.phys.Vec3;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
@@ -24,8 +22,13 @@ public final class Panel {
     public volatile String status = "等待绑定窗口";
     public final AtomicReference<BufferedImage> pending = new AtomicReference<>();
     public volatile boolean closed;
-    public final Identifier textureId;
-    private DynamicTexture texture;
+    private NativeImage framePixels;
+    private TextureResources texture;
+    com.mojang.renderpearl.api.textures.GpuTextureView textureView(){return texture.textureView();}
+    private void releaseFrame(){
+        if(texture!=null){texture.close();texture=null;}
+        if(framePixels!=null){framePixels.close();framePixels=null;}
+    }
     private final WindowCapture captureSource=new WindowCapture();
     private java.util.concurrent.ScheduledExecutorService captureWorker;
     private java.util.concurrent.ScheduledFuture<?> captureJob;
@@ -44,7 +47,6 @@ public final class Panel {
 
     public Panel(String id, String title, String dimension, Vec3 position, float yaw) {
         this.id = id; this.title = title; this.dimension = dimension; this.position = position; this.yaw = yaw;
-        textureId = Identifier.fromNamespaceAndPath("spatialdesk", "panel/" + id);
     }
     public Panel(String title, String dimension, Vec3 position, float yaw) { this(UUID.randomUUID().toString(), title, dimension, position, yaw); }
     public float height() { return width / aspect; }
@@ -151,17 +153,17 @@ public final class Panel {
     public boolean upload() {
         BufferedImage image = pending.getAndSet(null);
         if (image == null) return texture != null;
-        boolean resize=texture==null || texture.getPixels().getWidth()!=image.getWidth() || texture.getPixels().getHeight()!=image.getHeight();
-        NativeImage pixels=resize?new NativeImage(image.getWidth(),image.getHeight(),false):texture.getPixels();
+        boolean resize=texture==null || framePixels.getWidth()!=image.getWidth() || framePixels.getHeight()!=image.getHeight();
+        NativeImage pixels=resize?new NativeImage(image.getWidth(),image.getHeight(),false):framePixels;
         int[] argb=((java.awt.image.DataBufferInt)image.getRaster().getDataBuffer()).getData();
         for(int i=0;i<argb.length;i++)argb[i]=argbToAbgr(argb[i]);
         pixels.getPixelBytes().order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer().put(argb);
         aspect=(float)image.getWidth()/image.getHeight();
         if(resize){
-            Minecraft.getInstance().getTextureManager().release(textureId);
-            texture=new DynamicTexture(()->"SpatialDesk "+id,pixels);
-            Minecraft.getInstance().getTextureManager().register(textureId,texture);
-        }else texture.upload();
+            releaseFrame();
+            framePixels=pixels;
+            texture=TextureResources.from2dImage(()->"SpatialDesk "+id,pixels);
+        }else pixels.writeToGpuTexture(com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(),texture.texture());
         return true;
     }
     static int argbToAbgr(int argb) {return (argb&0xff00ff00)|((argb>>>16)&255)|((argb&255)<<16);}
@@ -169,6 +171,6 @@ public final class Panel {
         closed = true;
         VddPrototype.remove(this);
         if(captureWorker!=null){captureJob.cancel(false);captureWorker.execute(captureSource::close);captureWorker.shutdown();}
- pending.set(null); Minecraft.getInstance().getTextureManager().release(textureId); texture = null; }
+ pending.set(null); releaseFrame(); }
 }
 

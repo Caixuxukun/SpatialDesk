@@ -3,10 +3,12 @@ package dev.spatialdesk;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -50,7 +52,6 @@ final class VddGpuBackdrop {
     .withUniform("SceneBlur",UniformType.COMBINED_IMAGE_SAMPLER).withUniform("WindowImage",UniformType.COMBINED_IMAGE_SAMPLER).build())
    .withVertexBinding(0,DefaultVertexFormat.POSITION_TEX).withPrimitiveTopology(PrimitiveTopology.QUADS)
    .withCull(false).withColorTargetState(ColorTargetState.DEFAULT).build();
-  RenderSystem.getCompiledPipeline(pipeline);
  }
  static void render(List<Panel> visible,Matrix4f projection,Vec3 camera,GpuTextureView blur){
   slots.entrySet().removeIf(e->{if(e.getKey().closed||!VddPrototype.active(e.getKey())){e.getValue().retire();return true;}return false;});
@@ -77,13 +78,14 @@ final class VddGpuBackdrop {
   }
   var encoder=RenderSystem.getDevice().createCommandEncoder();var index=RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);var indices=index.getBuffer(6);
   var sampler=RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-  try(var pass=encoder.createRenderPass(()->"Projected glass only",slot.target.getColorTextureView(),Optional.of(new org.joml.Vector4f(0,0,0,0)))){
-   pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));pass.setUniform("WorldInfo",slot.uniforms);
-   pass.setUniform("SceneBlur",blur,sampler);pass.setUniform("WindowImage",mc.getTextureManager().getTexture(p.textureId).getTextureView(),sampler);
+  try(var pass=encoder.createRenderPass(()->"Projected glass only", RenderPassLayouts.COLOR_ONLY,slot.target.getColorTextureView(),Optional.of(new org.joml.Vector4f(0,0,0,0)))){
+   pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));pass.setUniform("WorldInfo",slot.uniforms);
+   pass.setUniform("SceneBlur",blur,sampler);pass.setUniform("WindowImage",p.textureView(),sampler);
    pass.setVertexBuffer(0,slot.vertices.slice());pass.setIndexBuffer(indices,index.type());pass.drawIndexed(6,1,0,0,0);
   }
   var bounds=session.bounds;float panelHeight=984/p.aspect;slot.gpuPending=true;
-  try{encoder.copyTextureToBuffer(slot.target.getColorTexture(),slot.readback,0,()->{
+  try{encoder.copyTextureToBuffer(slot.target.getColorTexture(),slot.readback,0,0);
+   RenderSystem.queueFencedTask(()->{
    int[] pixels;
    try(var map=slot.readback.map(true,false)){
     pixels=new int[slot.width*slot.height];map.data().order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(pixels);
@@ -96,7 +98,7 @@ final class VddGpuBackdrop {
      if(!slot.retired&&VddPrototype.session(p)==session)session.present(image,bounds);
     }catch(Exception e){SpatialDesk.LOG.warn("Backdrop delivery failed",e);}finally{slot.busy.set(false);}
    });
-  },0);}catch(Exception e){slot.gpuPending=false;throw e;}
+  });}catch(Exception e){slot.gpuPending=false;slot.busy.set(false);throw e;}
  }
  static void close(){slots.values().forEach(Slot::retire);slots.clear();}
 }

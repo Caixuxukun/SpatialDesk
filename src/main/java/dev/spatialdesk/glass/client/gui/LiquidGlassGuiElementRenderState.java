@@ -1,10 +1,9 @@
 package dev.spatialdesk.glass.client.gui;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
@@ -22,8 +21,8 @@ public record LiquidGlassGuiElementRenderState(int x1, int y1, int x2, int y2, f
     }
 
     @Override
-    public RenderPipeline pipeline() {
-        return RenderPipelines.GUI;
+    public GuiPipeline pipeline() {
+        return GuiPipeline.DEFAULT;
     }
 
     @Override

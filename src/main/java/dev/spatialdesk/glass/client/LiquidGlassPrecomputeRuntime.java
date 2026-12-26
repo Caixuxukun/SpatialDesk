@@ -6,13 +6,14 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -75,7 +76,6 @@ public final class LiquidGlassPrecomputeRuntime {
                     .withPrimitiveTopology(PrimitiveTopology.QUADS)
                     .withColorTargetState(ColorTargetState.DEFAULT)
                     .build();
-            RenderSystem.getCompiledPipeline(blurPipeline);
         }
 
         if (samplerInfoUbo == null) {
@@ -209,8 +209,8 @@ public final class LiquidGlassPrecomputeRuntime {
             uploadBlur(blurConfigUboX, 1f, 0f, Math.max(1,Math.round(radius*bw/(float)w)));
             uploadBlur(blurConfigUboY, 0f, 1f, Math.max(1,Math.round(radius*bh/(float)h)));
 
-            try (RenderPass pass = ce.createRenderPass(() -> "reglass blur X r=" + radius, blurTempView, Optional.empty())) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(blurPipeline));
+            try (RenderPass pass = ce.createRenderPass(() -> "reglass blur X r=" + radius, RenderPassLayouts.COLOR_ONLY, blurTempView, Optional.empty())) {
+                pass.setPipeline(RenderSystem.getCompiledPipeline(blurPipeline, pass.activeSubpass()));
                 pass.setUniform("SamplerInfo", samplerInfoUbo);
                 pass.setUniform("Config", blurConfigUboX);
                 pass.setUniform("DiffuseSampler", inputView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
@@ -219,8 +219,8 @@ public final class LiquidGlassPrecomputeRuntime {
                 pass.drawIndexed(6, 1, 0, 0, 0);
             }
 
-            try (RenderPass pass = ce.createRenderPass(() -> "reglass blur Y r=" + radius, blurredViewByRadius.get(radius), Optional.empty())) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(blurPipeline));
+            try (RenderPass pass = ce.createRenderPass(() -> "reglass blur Y r=" + radius, RenderPassLayouts.COLOR_ONLY, blurredViewByRadius.get(radius), Optional.empty())) {
+                pass.setPipeline(RenderSystem.getCompiledPipeline(blurPipeline, pass.activeSubpass()));
                 pass.setUniform("SamplerInfo", samplerInfoUbo);
                 pass.setUniform("Config", blurConfigUboY);
                 pass.setUniform("DiffuseSampler", blurTempView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));

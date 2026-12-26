@@ -1,11 +1,12 @@
 package dev.spatialdesk;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
@@ -58,7 +59,16 @@ final class WindowShadows {
     }
 
     static RenderPipeline createPipeline() {
-        return RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+        return RenderPipeline.builder()
+            .withVertexShader("core/entity").withFragmentShader("core/entity")
+            .withVertexBinding(0,DefaultVertexFormat.ENTITY).withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.FOG)
+            .withBindGroupLayout(BindGroupLayouts.LIGHTING)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
             .withLocation(Identifier.fromNamespaceAndPath("spatialdesk","pipeline/window_shadow"))
             .withColorTargetState(ColorTargetState.DEFAULT)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
@@ -106,11 +116,11 @@ final class WindowShadows {
                     try(var map=slot.buffer.map(false,true)){map.data().put(mesh.vertexBuffer());}
                     var vertices=slot.buffer;
                     try(var pass=RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                        ()->"SpatialDesk window shadow",main.getColorTextureView(),Optional.empty(),main.getDepthTextureView(),OptionalDouble.empty())){
-                    pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                        ()->"SpatialDesk window shadow", RenderPassLayouts.COLOR_DEPTH,main.getColorTextureView(),Optional.empty(),main.getDepthTextureView(),OptionalDouble.empty())){
+                    pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
                     RenderSystem.bindDefaultUniforms(pass);
                     pass.setUniform("DynamicTransforms",transforms);
-                    pass.setUniform("Sampler0",mc.getTextureManager().getTexture(p.textureId).getTextureView(),sampler);
+                    pass.setUniform("Sampler0",p.textureView(),sampler);
                     pass.setUniform("Sampler1",mc.gameRenderer.overlayTexture().getTextureView(),sampler);
                     pass.setUniform("Sampler2",mc.gameRenderer.lightmap(),sampler);
                     pass.setVertexBuffer(0,vertices.slice());pass.setIndexBuffer(indexBuffer,indices.type());

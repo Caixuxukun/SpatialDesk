@@ -30,8 +30,9 @@ public final class LauncherScreen extends Screen {
     @Override public boolean isPauseScreen() { return false; }
     @Override public void removed() { icons.close(); super.removed(); }
     @Override public void tick() { if(++ticks%40==0 && tab==1) desk.refreshWindows(); }
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float delta) {}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
+    @Override public void extractBackground(GuiGraphicsExtractor g) {}
+    @Override public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx=g.mouseX(),my=g.mouseY();
         hits.clear();
         g.fillGradient(0,0,width,height,0x08000000,0x35000000);
         int sw=Math.min(260,w-110);
@@ -56,7 +57,7 @@ public final class LauncherScreen extends Screen {
         if(tab==2) renderPanels(g,mx,my,top,bottom,query);
         String status=rebind!=null ? "请选择窗口，重新绑定到："+rebind.title : desk.message;
         g.centeredText(font,font.plainSubstrByWidth(status==null?"":status,w-42),x+w/2,y+h-14,0xffd9e2e9);
-        super.extractRenderState(g,mx,my,delta);
+        super.extractRenderState(g);
     }
     private void renderApps(GuiGraphicsExtractor g,int mx,int my,int top,int bottom,String query) {
         var items=desk.apps.stream().filter(a->a.name().toLowerCase(Locale.ROOT).contains(query)).toList();

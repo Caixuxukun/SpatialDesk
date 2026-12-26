@@ -10,7 +10,7 @@ ReGlass 2.1.0, Minecraft 26.3 target
 - SpatialDesk 0.3.0 vendors only the API, style/default configuration, animation/bounds helpers, GUI render state, scene/blur resources, and necessary rendering accessors/hooks. Packages are relocated to `dev.spatialdesk.glass` and shader identifiers to `spatialdesk_glass`.
 - ReGlass's mod entrypoints, metadata, UI replacements, config screens/IO, key mappings and Mod Menu integration are not included. Redesign switches were removed and resource cleanup was added.
 - WorldGlassRenderer extends the scene-blur service to perspective world panels. Its shader adapts the rounded-box distance/refraction calculations from ReGlass. Application pixels bypass optical effects; transparent texture regions reserve the title-bar and rim.
-- No standalone or nested ReGlass mod JAR is used. Fabric API remains an external standard dependency. JNA and JNA Platform retain their own licensing inside the bundled dependency JARs.
+- No standalone or nested ReGlass mod JAR is used. Fabric API remains an external standard dependency. JNA and JNA Platform are provided by Minecraft 26.4.1.
 
 The visual layout is inspired by the user's visionOS reference screenshot. Apple icons, trademarks and screenshot pixels are not bundled. Application icons are retrieved locally from Windows.
 
@@ -40,6 +40,6 @@ The visual layout is inspired by the user's visionOS reference screenshot. Apple
 
 ## Distribution license scope
 
-The root MIT LICENSE covers SpatialDesk's original code. It does not relicense bundled third-party components. ReGlass and desktop-screens retain their MIT copyright notices. The separately installed virtual-display-rs v0.3.1 driver remains AGPL-3.0; its complete corresponding source and original license accompany its installer in every distribution. JNA and JNA Platform preserve META-INF/LICENSE in their nested JARs.
+The root MIT LICENSE covers SpatialDesk's original code. It does not relicense bundled third-party components. ReGlass and desktop-screens retain their MIT copyright notices. The separately installed virtual-display-rs v0.3.1 driver remains AGPL-3.0; its complete corresponding source and original license accompany its installer in every distribution. SpatialDesk 0.10.0 no longer bundles separate JNA binaries.
 
 Gradle wrapper scripts and wrapper JAR are build tooling under Apache-2.0; see LICENSES/Gradle-Apache-2.0.txt. Minecraft, Fabric API, Iris, shader packs, reference screenshots and operating-system application icons are not redistributed as project assets.

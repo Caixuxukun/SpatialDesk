@@ -25,8 +25,8 @@ final class DisplaySettingsScreen extends Screen {
   addRenderableWidget(Button.builder(Component.literal("重新连接驱动"),b->{VddPrototype.retryConnection();message="正在重新连接驱动";}).bounds(x,y+102,260,20).build());
  }
  @Override public boolean isPauseScreen(){return false;}
- @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float d){}
- @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float d){
+ @Override public void extractBackground(GuiGraphicsExtractor g){}
+ @Override public void extractRenderState(GuiGraphicsExtractor g){
   int left=width/2-150,top=height/2-105;GlassPaint.pill(g,left,top,300,235,22,false);
   g.centeredText(font,"独立显示器 · 60 Hz",width/2,top+15,0xfff1f7ff);
   g.text(font,"宽度（像素）",left+20,top+49,0xffd9e2e9,false);
@@ -34,7 +34,7 @@ final class DisplaySettingsScreen extends Screen {
   g.centeredText(font,"修改尺寸会重建此屏，其他窗口继续显示",width/2,top+95,0xffa5bfd4);
   String status=message.isEmpty()?VddPrototype.driverStatus:message;
   g.centeredText(font,font.plainSubstrByWidth(status,280),width/2,top+205,0xffd9e2e9);
-  super.extractRenderState(g,x,y,d);
+  super.extractRenderState(g);
  }
  @Override public void onClose(){Minecraft.getInstance().gui.setScreen(new LauncherScreen(true));}
 }

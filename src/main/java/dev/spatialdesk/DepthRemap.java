@@ -1,9 +1,11 @@
 package dev.spatialdesk;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.textures.*;
 import net.minecraft.resources.Identifier;
@@ -25,9 +27,10 @@ final class DepthRemap {
   }
   try(var m=uniform.map(false,true)){Std140Builder.intoBuffer(m.data()).putVec4(mapping.scaleX(),mapping.scaleY(),mapping.offsetX(),mapping.offsetY());}
   var indices=RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);var index=indices.getBuffer(6);
-  var descriptor=RenderPassDescriptor.builder(()->"Align upscaled world depth").withDepthAttachment(target).build();
-  try(var pass=RenderSystem.getDevice().createCommandEncoder().createRenderPass(descriptor)){
-   pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));pass.setUniform("DepthMap",uniform);
+  var descriptor=RenderPassDescriptor.builder(()->"Align upscaled world depth",RenderPassLayouts.DEPTH_ONLY);
+  descriptor.withAttachment(target);
+  try(var pass=RenderSystem.getDevice().createCommandEncoder().createRenderPass(descriptor.build())){
+   pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));pass.setUniform("DepthMap",uniform);
    pass.setUniform("DepthSource",source,RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
    pass.setVertexBuffer(0,vertices.slice());pass.setIndexBuffer(index,indices.type());pass.drawIndexed(6,1,0,0,0);
   }

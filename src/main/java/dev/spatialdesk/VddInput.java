@@ -80,8 +80,8 @@ final class VddInput {
  private static final class ControlScreen extends Screen {
   ControlScreen(){super(Component.literal("正在操作应用"));}
   @Override public boolean isPauseScreen(){return false;}
-  @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float delta){}
-  @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float delta){}
+  @Override public void extractBackground(GuiGraphicsExtractor g){}
+  @Override public void extractRenderState(GuiGraphicsExtractor g){}
   @Override public void onClose(){VddInput.exit();}
  }
 }

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "spatialdesk",
-  "version": "0.9.9",
+  "version": "0.10.0",
   "name": "SpatialDesk",
   "description": "Windows applications in your Minecraft world. VisionOS-inspired spatial launcher.",
   "environment": "client",
   "entrypoints": { "client": ["dev.spatialdesk.SpatialDesk"] },
   "mixins": ["spatialdesk-glass.mixins.json"],
-  "depends": { "fabricloader": ">=0.19.5", "minecraft": "26.3", "java": ">=25", "fabric-api": "*" },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "26.4.1", "java": ">=25", "fabric-api": "*" },
   "license": "MIT"
 }
 

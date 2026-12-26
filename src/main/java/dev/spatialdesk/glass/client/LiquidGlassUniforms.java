@@ -110,8 +110,8 @@ public final class LiquidGlassUniforms {
 
         double[] mx = new double[1];
         double[] my = new double[1];
-        mx[0] = mc.mouseHandler.xpos();
-        my[0] = mc.mouseHandler.ypos();
+        mx[0] = mc.mouseHandler.getScaledXPos(mc.getWindow());
+        my[0] = mc.mouseHandler.getScaledYPos(mc.getWindow());
         int fbH = mc.gameRenderer.mainRenderTarget().height;
 
         float time = SDLTimer.SDL_GetTicks() / 1000.0f;
@@ -121,8 +121,8 @@ public final class LiquidGlassUniforms {
             Std140Builder b = Std140Builder.intoBuffer(map.data());
             b.putFloat(time);
             b.align(16);
-            float x = (float) (mx[0] * outW / Math.max(1, mc.getWindow().getScreenWidth()));
-            float y = fbH - (float) (my[0] * fbH / Math.max(1, mc.getWindow().getScreenHeight()));
+            float x = (float) (mx[0] * outW / Math.max(1, mc.getWindow().getGuiScaledWidth()));
+            float y = fbH - (float) (my[0] * fbH / Math.max(1, mc.getWindow().getGuiScaledHeight()));
             b.putVec4(new Vector4f(x, y, 0f, 0f));
             b.putFloat(this.screenWantsBlur ? 1.0f : 0.0f);
             b.align(16);
